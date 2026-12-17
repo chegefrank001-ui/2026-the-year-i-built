@@ -58,6 +58,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState(0)
   const [musicOn, setMusicOn] = useState(false)
+  const [setupRevealed, setSetupRevealed] = useState(false)
   const [filmPlaying, setFilmPlaying] = useState(false)
   const audioRef = useRef<HTMLAudioElement>(null)
   const galleryTouch = useRef(0)
@@ -78,7 +79,8 @@ function App() {
   const progress = ((active + 1) / chapters.length) * 100
   const goToNextPortfolioChapter = () => setActive(current => Math.min(chapters.length - 1, current + 1))
 
-  useEffect(() => { setGalleryIndex(0) }, [active])
+  useEffect(() => { setGalleryIndex(0); setSetupRevealed(false) }, [active])
+  useEffect(() => { if (active === 6 && galleryIndex !== 0) setSetupRevealed(false) }, [active, galleryIndex])
 
   useEffect(() => {
     if (!filmPlaying || isFamilyTimeline || isPortfolioChapter) return
@@ -200,7 +202,9 @@ function App() {
             {active === 11 && <div className="closing-links"><a href="https://www.topiqdigital.co.ke" target="_blank" rel="noreferrer">TOPIQ DIGITAL <ArrowUpRight size={14}/></a><button onClick={share}><Share2 size={14}/> SHARE THIS STORY</button><a href="https://github.com/chegefrank001-ui/2026-the-year-i-built" target="_blank" rel="noreferrer"><Github size={14}/> SOURCE</a></div>}
           </div>
           <div className="chapter-visual" onTouchStart={e => { galleryTouch.current = e.touches[0].clientX }} onTouchEnd={e => { const dx = e.changedTouches[0].clientX - galleryTouch.current; if (gallery.length > 1 && Math.abs(dx) > 38) moveGallery(dx < 0 ? 1 : -1) }}>
-            <AnimatePresence mode="wait">{timelineLength > 0 && <motion.div key={galleryIndex + '-' + active} className="hero-image-wrap" initial={{opacity:0,scale:1.045,x:galleryIndex%2 ? 18 : -18}} animate={{opacity:1,scale:1,x:0}} exit={{opacity:0,scale:.975,x:-12}} transition={{duration:.48,ease:[.22,1,.36,1]}}>{isFamilyTimeline && currentMedia?.type === 'video' ? <video className="hero-video" key={currentMedia.src} src={currentMedia.src} title={currentMedia.title} controls autoPlay muted playsInline preload="auto" onEnded={() => { if (galleryIndex >= timelineLength - 1) go(active + 1); else setGalleryIndex(v => v + 1) }} onError={() => { if (galleryIndex >= timelineLength - 1) go(active + 1); else setGalleryIndex(v => v + 1) }} /> : <img className="hero-image" src={isFamilyTimeline ? currentMedia?.src : gallery[galleryIndex]} alt={galleryIndex === 0 ? chapter.imageAlt || '' : 'Additional story photograph ' + galleryIndex}/>}</motion.div>}</AnimatePresence>
+            <AnimatePresence mode="wait">{timelineLength > 0 && <motion.div key={galleryIndex + '-' + active} className="hero-image-wrap" initial={{opacity:0,scale:1.045,x:galleryIndex%2 ? 18 : -18}} animate={{opacity:1,scale:1,x:0}} exit={{opacity:0,scale:.975,x:-12}} transition={{duration:.48,ease:[.22,1,.36,1]}}>{isFamilyTimeline && currentMedia?.type === 'video' ? <video className="hero-video" key={currentMedia.src} src={currentMedia.src} title={currentMedia.title} controls autoPlay muted playsInline preload="auto" onEnded={() => { if (galleryIndex >= timelineLength - 1) go(active + 1); else setGalleryIndex(v => v + 1) }} onError={() => { if (galleryIndex >= timelineLength - 1) go(active + 1); else setGalleryIndex(v => v + 1) }} /> : <img className="hero-image" src={isFamilyTimeline ? currentMedia?.src : gallery[galleryIndex]} alt={galleryIndex === 0 ? chapter.imageAlt || '' : 'Additional story photograph ' + galleryIndex}/>}
+              {chapter.layout === 'setup' && galleryIndex === 0 && <button type="button" className={'setup-reveal ' + (setupRevealed ? 'revealed' : '')} aria-pressed={setupRevealed} onClick={() => setSetupRevealed(value => !value)}><span className="setup-reveal-kicker">{setupRevealed ? 'THE PLACE WHERE IT BEGAN' : 'A SMALL BEGINNING'}</span><strong>{setupRevealed ? 'No fancy office. Just a place to start.' : 'Think you know where the work happened?'}</strong><span className="setup-reveal-action">{setupRevealed ? 'TAP TO CLOSE' : 'TAP THE PHOTO TO REVEAL'} <span aria-hidden="true">↗</span></span>{setupRevealed && <span className="setup-reveal-note">A laptop, a sitting table, an internet connection, and ideas I refused to leave alone.</span>}</button>}
+            </motion.div>}</AnimatePresence>
             {timelineLength > 1 && <div className="gallery-controls"><button onClick={() => moveGallery(-1)} aria-label="Previous moment"><ChevronLeft size={18}/></button><span>{String(galleryIndex+1).padStart(2,'0')} <i>/</i> {String(timelineLength).padStart(2,'0')}</span><button onClick={() => moveGallery(1)} aria-label="Next moment"><ChevronRight size={18}/></button></div>}
             {timelineLength > 1 && <div className="gallery-progress">{Array.from({length: timelineLength}, (_,i) => i).map(i => <button key={i} aria-label={'Show moment '+(i+1)} className={i===galleryIndex?'active':''} onClick={() => setGalleryIndex(i)}/>)}</div>}
             {chapter.layout === 'setup' && <p className="visual-note">THE OFFICE I HAD <span>·</span> AND THE WORK THAT LEFT IT</p>}
