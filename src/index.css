@@ -110,3 +110,16 @@
  .family .chapter-visual{height:100%;min-height:180px;max-height:34vh}
  .hero-video{object-fit:contain}
 }
+
+
+/* Interactive photo reveal in The Office I Had */
+.setup-reveal{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:13px;width:100%;padding:clamp(20px,4vw,38px);border:0;text-align:left;color:#fff;background:linear-gradient(180deg,rgba(13,10,24,.08) 10%,rgba(13,10,24,.88) 100%);cursor:pointer;transition:background .45s ease}
+.setup-reveal:before{content:"";position:absolute;inset:14px;border:1px solid rgba(255,255,255,.75);pointer-events:none;transition:inset .4s ease,border-color .4s ease}
+.setup-reveal:hover:before,.setup-reveal:focus-visible:before{inset:20px;border-color:var(--scene-b)}
+.setup-reveal-kicker{font:10px 'DM Mono',monospace;letter-spacing:.16em;color:var(--scene-b)}
+.setup-reveal strong{max-width:520px;font-size:clamp(23px,3.2vw,42px);line-height:1.05;letter-spacing:-.04em;text-shadow:0 3px 20px #0008}
+.setup-reveal-action{display:flex;align-items:center;gap:9px;padding:10px 13px;background:var(--scene-b);color:#191020;font:10px 'DM Mono',monospace;letter-spacing:.1em}
+.setup-reveal-note{max-width:460px;font-size:clamp(12px,1.1vw,15px);line-height:1.55;color:#fff8ed}
+.setup-reveal.revealed{justify-content:flex-end;background:linear-gradient(180deg,rgba(13,10,24,0) 25%,rgba(13,10,24,.82) 100%)}
+.setup-reveal:focus-visible{outline:3px solid #fff;outline-offset:-7px}
+@media(max-width:800px){.setup-reveal{padding:20px}.setup-reveal:before{inset:9px}.setup-reveal strong{font-size:clamp(21px,6vw,30px)}.setup-reveal-kicker,.setup-reveal-action{font-size:9px}.setup-reveal-note{font-size:12px}}
