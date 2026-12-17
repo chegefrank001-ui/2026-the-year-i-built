@@ -41,7 +41,7 @@ type Chapter = { eyebrow: string; title: string; accent?: string; body: string; 
 const chapters: Chapter[] = [
   { eyebrow: '01 / THE BEGINNING', title: '2026.\nThe year I built.', accent: 'And became.', body: "One year. A thousand little moments. A few big firsts. And a version of me I hadn't met before.", image: photos.opening, imageAlt: 'Frank, at the beginning of the story', layout: 'cover' },
   { eyebrow: '02 / THE PERSON', title: 'More than\nthe screen.', body: "Before the websites, the ideas and the deadlines, there was just me. Laughing at ordinary things. Finding joy in small moments. Figuring life out as I went.", image: photos.happy, imageAlt: 'A happy moment' },
-  { eyebrow: '03 / MY PEOPLE', title: 'My first\nkind of home.', body: "The people who knew me before any title, project or ambition. Family is the part of the story that never needed a launch announcement. These moments are the ones I want to keep.", image: photos.familyMust, imageAlt: 'A family moment', images: [photos.family, photos.mother, photos.extended, photos.brothers, photos.nephew, photos.siblings], layout: 'family', videos: [{ title: 'Frank with siblings · TikTok moments', src: 'https://www.image2url.com/r2/default/videos/1797500707761-e3b03a08-f3e4-4929-92eb-60618ce6aa70.mp4' }, { title: 'Frank with family', src: 'https://www.image2url.com/r2/default/videos/1797500782869-8796e0ea-5195-4435-8f39-83cdc525a47a.mp4' }, { title: 'Family & friends · Sister’s birthday', src: 'https://www.image2url.com/r2/default/videos/1797500847467-29e6f3c7-6680-4bbc-b329-c2ca2f7f6a91.mp4' }] },
+  { eyebrow: '03 / MY PEOPLE', title: 'My first\nkind of home.', body: "The people who knew me before any title, project or ambition. Family is the part of the story that never needed a launch announcement. These moments are the ones I want to keep.", image: photos.familyMust, imageAlt: 'A family moment', images: [photos.family, photos.mother, photos.extended, photos.brothers, photos.nephew, photos.siblings], layout: 'family', videos: [{ title: 'Frank with siblings · TikTok moments', src: 'https://www.image2url.com/r2/default/videos/1797500707761-e3b03a08-f3e4-4929-92eb-60618ce6aa70.mp4' }, { title: 'Frank with family', src: 'https://www.image2url.com/r2/default/videos/1797500782869-8796e0ea-5195-4435-8f39-83cdc525a47a.mp4' }] },
   { eyebrow: '04 / LOVE & LITTLE MOMENTS', title: 'A softer part\nof the story.', body: "Some of the best parts of a year don't need a milestone attached to them. Just time together, shared laughter, showing up, and having someone to make ordinary days feel a little less ordinary.", image: photos.girlfriend, imageAlt: 'A moment together', images: [photos.date, photos.together, photos.girlfriend2] },
   { eyebrow: '05 / STUDENT YEARS', title: 'Still a student.\nStill becoming.', body: "University life kept moving alongside everything else. Classes, lunch breaks, friends, plans and the occasional uncertainty about what comes next. Not every day was remarkable. That is part of what made the year real.", image: photos.campus, imageAlt: 'A university break', images: [photos.school, photos.lunch, photos.friends, photos.friend] },
   { eyebrow: '06 / THE THINKER', title: 'Somewhere\nbetween the plans.', body: "I spent a lot of time thinking about what could be. About independence, responsibility, the kind of life I want to build, and whether I was moving quickly enough. I learned that uncertainty can sit beside ambition.", image: photos.thoughtful, imageAlt: 'A reflective moment' },
@@ -63,17 +63,22 @@ function App() {
   const galleryTouch = useRef(0)
   const chapter = chapters[active]
   const gallery = [chapter.image, ...(chapter.images || [])].filter(Boolean) as string[]
-  const moveGallery = (direction: number) => setGalleryIndex(v => (v + direction + gallery.length) % gallery.length)
+  const familyTimeline = active === 2 ? [
+    { type: 'image' as const, src: gallery[0] },
+    { type: 'video' as const, src: chapter.videos?.[0].src || '', title: chapter.videos?.[0].title || '' },
+    ...gallery.slice(1, 5).map(src => ({ type: 'image' as const, src })),
+    { type: 'video' as const, src: chapter.videos?.[1].src || '', title: chapter.videos?.[1].title || '' },
+  ] : []
+  const isFamilyTimeline = active === 2
+  const timelineLength = isFamilyTimeline ? familyTimeline.length : gallery.length
+  const currentMedia = isFamilyTimeline ? familyTimeline[galleryIndex] : null
+  const moveGallery = (direction: number) => setGalleryIndex(v => (v + direction + timelineLength) % timelineLength)
   const progress = ((active + 1) / chapters.length) * 100
 
   useEffect(() => { setGalleryIndex(0) }, [active])
 
   useEffect(() => {
-    if (chapter.videos?.length) setFilmPlaying(false)
-  }, [active, chapter.videos])
-
-  useEffect(() => {
-    if (!filmPlaying || chapter.videos?.length) return
+    if (!filmPlaying || isFamilyTimeline) return
     const timer = window.setTimeout(() => {
       setActive(current => {
         if (current >= chapters.length - 1) {
@@ -85,15 +90,19 @@ function App() {
       setGalleryIndex(0)
     }, 10800)
     return () => window.clearTimeout(timer)
-  }, [filmPlaying, active])
+  }, [filmPlaying, active, isFamilyTimeline])
 
   useEffect(() => {
-    if (!filmPlaying || gallery.length < 2) return
-    const timer = window.setInterval(() => {
-      setGalleryIndex(current => (current + 1) % gallery.length)
+    if (!filmPlaying || timelineLength < 2) return
+    if (isFamilyTimeline && currentMedia?.type === 'video') return
+    const timer = window.setTimeout(() => {
+      setGalleryIndex(current => {
+        const next = (current + 1) % timelineLength
+        return next
+      })
     }, 3000)
-    return () => window.clearInterval(timer)
-  }, [filmPlaying, active, gallery.length])
+    return () => window.clearTimeout(timer)
+  }, [filmPlaying, active, timelineLength, isFamilyTimeline, currentMedia?.type])
 
   const go = useCallback((index: number) => {
     setActive(Math.max(0, Math.min(chapters.length - 1, index)))
@@ -122,20 +131,20 @@ function App() {
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || !musicOn) return
-    const target = chapter.videos?.length ? 0.12 : 0.42
+    const target = isFamilyTimeline ? 0.12 : 0.42
     const fade = window.setInterval(() => {
       const difference = target - audio.volume
       if (Math.abs(difference) < 0.015) { audio.volume = target; window.clearInterval(fade) }
       else audio.volume = Math.max(0, Math.min(1, audio.volume + Math.sign(difference) * 0.025))
     }, 50)
     return () => window.clearInterval(fade)
-  }, [active, musicOn, chapter.videos])
+  }, [active, musicOn, isFamilyTimeline])
 
   const toggleMusic = async () => {
     const audio = audioRef.current
     if (!audio) return
     if (musicOn) { audio.pause(); setMusicOn(false) }
-    else { try { audio.volume = chapter.videos?.length ? 0.12 : 0.42; await audio.play(); setMusicOn(true) } catch { setMusicOn(false) } }
+    else { try { audio.volume = isFamilyTimeline ? 0.12 : 0.42; await audio.play(); setMusicOn(true) } catch { setMusicOn(false) } }
   }
 
   return (
@@ -174,10 +183,9 @@ function App() {
             {active === 11 && <div className="closing-links"><a href="https://www.topiqdigital.co.ke" target="_blank" rel="noreferrer">TOPIQ DIGITAL <ArrowUpRight size={14}/></a><button onClick={share}><Share2 size={14}/> SHARE THIS STORY</button><a href="https://github.com/chegefrank001-ui/2026-the-year-i-built" target="_blank" rel="noreferrer"><Github size={14}/> SOURCE</a></div>}
           </div>
           <div className="chapter-visual" onTouchStart={e => { galleryTouch.current = e.touches[0].clientX }} onTouchEnd={e => { const dx = e.changedTouches[0].clientX - galleryTouch.current; if (gallery.length > 1 && Math.abs(dx) > 38) moveGallery(dx < 0 ? 1 : -1) }}>
-            <AnimatePresence mode="wait">{gallery.length > 0 && <motion.div key={galleryIndex + '-' + active} className="hero-image-wrap" initial={{opacity:0,scale:1.045,x:galleryIndex%2 ? 18 : -18}} animate={{opacity:1,scale:1,x:0}} exit={{opacity:0,scale:.975,x:-12}} transition={{duration:.48,ease:[.22,1,.36,1]}}><img className="hero-image" src={gallery[galleryIndex]} alt={galleryIndex === 0 ? chapter.imageAlt || '' : 'Additional story photograph ' + galleryIndex}/></motion.div>}</AnimatePresence>
-            {gallery.length > 1 && <div className="gallery-controls"><button onClick={() => moveGallery(-1)} aria-label="Previous photo"><ChevronLeft size={18}/></button><span>{String(galleryIndex+1).padStart(2,'0')} <i>/</i> {String(gallery.length).padStart(2,'0')}</span><button onClick={() => moveGallery(1)} aria-label="Next photo"><ChevronRight size={18}/></button></div>}
-            {gallery.length > 1 && <div className="gallery-progress">{gallery.map((_,i) => <button key={i} aria-label={'Show photo '+(i+1)} className={i===galleryIndex?'active':''} onClick={() => setGalleryIndex(i)}/>)}</div>}
-            {chapter.videos?.length ? <div className="video-strip" aria-label="Family videos">{chapter.videos.map(video => <div className="video-frame" key={video.src}><iframe src={video.src} title={video.title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy"/><span>{video.title}</span></div>)}</div> : null}
+            <AnimatePresence mode="wait">{timelineLength > 0 && <motion.div key={galleryIndex + '-' + active} className="hero-image-wrap" initial={{opacity:0,scale:1.045,x:galleryIndex%2 ? 18 : -18}} animate={{opacity:1,scale:1,x:0}} exit={{opacity:0,scale:.975,x:-12}} transition={{duration:.48,ease:[.22,1,.36,1]}}>{isFamilyTimeline && currentMedia?.type === 'video' ? <video className="hero-video" key={currentMedia.src} src={currentMedia.src} title={currentMedia.title} controls autoPlay playsInline preload="auto" onEnded={() => { if (galleryIndex >= timelineLength - 1) go(active + 1); else setGalleryIndex(v => v + 1) }} /> : <img className="hero-image" src={isFamilyTimeline ? currentMedia?.src : gallery[galleryIndex]} alt={galleryIndex === 0 ? chapter.imageAlt || '' : 'Additional story photograph ' + galleryIndex}/>}</motion.div>}</AnimatePresence>
+            {timelineLength > 1 && <div className="gallery-controls"><button onClick={() => moveGallery(-1)} aria-label="Previous moment"><ChevronLeft size={18}/></button><span>{String(galleryIndex+1).padStart(2,'0')} <i>/</i> {String(timelineLength).padStart(2,'0')}</span><button onClick={() => moveGallery(1)} aria-label="Next moment"><ChevronRight size={18}/></button></div>}
+            {timelineLength > 1 && <div className="gallery-progress">{Array.from({length: timelineLength}, (_,i) => i).map(i => <button key={i} aria-label={'Show moment '+(i+1)} className={i===galleryIndex?'active':''} onClick={() => setGalleryIndex(i)}/>)}</div>}
             {chapter.layout === 'setup' && <p className="visual-note">THE OFFICE I HAD <span>·</span> AND THE WORK THAT LEFT IT</p>}
           </div>
         </motion.section>
