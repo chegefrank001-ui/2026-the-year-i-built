@@ -29,3 +29,59 @@
 .gallery-progress{position:absolute;left:14px;bottom:23px;z-index:5;display:flex;gap:5px}.gallery-progress button{width:17px;height:2px;padding:0;border:0;background:#ffffff66;cursor:pointer}.gallery-progress button.active{background:var(--lime);box-shadow:0 0 8px #c6f36a99}
 @media(max-width:800px){.music-toggle{padding:7px 9px;gap:6px;font-size:8px}.gallery-controls{right:8px;bottom:8px}.gallery-progress{left:9px;bottom:17px}}
 @media(prefers-reduced-motion:reduce){.experience:before,.experience:after,.chapter:after,.hero-image,.chapter-visual:before,.chapter-visual:after,.music-toggle.is-playing .sound-bars i{animation:none!important}}
+
+
+/* FULL-COLOUR MUSIC-VIDEO DIRECTION */
+:root{--scene-a:#ff4d6d;--scene-b:#ffb703;--scene-c:#6a4c93}
+.experience{isolation:isolate;background:radial-gradient(ellipse at 12% 18%,color-mix(in srgb,var(--scene-a) 54%,transparent),transparent 42%),radial-gradient(ellipse at 88% 78%,color-mix(in srgb,var(--scene-b) 48%,transparent),transparent 43%),linear-gradient(125deg,#15101f 0%,#21152b 48%,#10131e 100%);transition:background 1.2s ease}
+.experience:before{width:62vw;height:62vw;right:-18vw;top:-25vh;background:radial-gradient(circle,var(--scene-b),color-mix(in srgb,var(--scene-a) 40%,transparent) 34%,transparent 69%);opacity:.28;filter:blur(12px);mix-blend-mode:screen;animation:colour-orbit 13s ease-in-out infinite alternate}
+.experience:after{width:48vw;height:48vw;left:-20vw;bottom:-25vh;background:radial-gradient(circle,var(--scene-c),color-mix(in srgb,var(--scene-a) 38%,transparent) 38%,transparent 70%);opacity:.34;filter:blur(18px);mix-blend-mode:screen;animation:colour-orbit 17s ease-in-out infinite alternate-reverse}
+@keyframes colour-orbit{0%{transform:translate(-4vw,-2vh) rotate(0) scale(.82)}50%{transform:translate(5vw,4vh) rotate(100deg) scale(1.18)}100%{transform:translate(-1vw,7vh) rotate(220deg) scale(.96)}}
+.experience[data-scene="0"]{--scene-a:#ff3864;--scene-b:#ffb703;--scene-c:#8338ec}
+.experience[data-scene="1"]{--scene-a:#fb5607;--scene-b:#ffbe0b;--scene-c:#ff006e}
+.experience[data-scene="2"]{--scene-a:#ff006e;--scene-b:#ffbe0b;--scene-c:#8338ec}
+.experience[data-scene="3"]{--scene-a:#ff4d8d;--scene-b:#ffd166;--scene-c:#9b5de5}
+.experience[data-scene="4"]{--scene-a:#00bbf9;--scene-b:#fee440;--scene-c:#f15bb5}
+.experience[data-scene="5"]{--scene-a:#7209b7;--scene-b:#f72585;--scene-c:#4361ee}
+.experience[data-scene="6"]{--scene-a:#00f5d4;--scene-b:#fee440;--scene-c:#00bbf9}
+.experience[data-scene="7"]{--scene-a:#06d6a0;--scene-b:#ffd166;--scene-c:#118ab2}
+.experience[data-scene="8"]{--scene-a:#f15bb5;--scene-b:#00f5d4;--scene-c:#fee440}
+.experience[data-scene="9"]{--scene-a:#4361ee;--scene-b:#f72585;--scene-c:#4cc9f0}
+.experience[data-scene="10"]{--scene-a:#9b5de5;--scene-b:#f15bb5;--scene-c:#ffd166}
+.experience[data-scene="11"]{--scene-a:#00bbf9;--scene-b:#fee440;--scene-c:#ff006e}
+.chapter h1{color:#fffaf2;text-shadow:0 8px 42px #09051066}
+.eyebrow{color:color-mix(in srgb,var(--scene-b) 65%,white)}
+.eyebrow-dot{background:var(--scene-b);box-shadow:0 0 18px var(--scene-b)}
+.accent-line{color:var(--scene-b)}
+.next-button{background:var(--scene-b);color:#17101d;box-shadow:0 8px 28px color-mix(in srgb,var(--scene-b) 30%,transparent)}
+.next-button:hover{background:#fff;color:#17101d}
+.progress-fill{background:linear-gradient(90deg,var(--scene-a),var(--scene-b),var(--scene-c))}
+.chapter-menu-button span,.chapter-menu button.selected,.chapter-menu button:hover{color:var(--scene-b)}
+.chapter-dots button.active{background:var(--scene-b)}
+.hero-image-wrap{border:1px solid #ffffff50;box-shadow:0 28px 100px #05020d88,0 0 45px color-mix(in srgb,var(--scene-a) 25%,transparent)}
+.hero-image{filter:saturate(1.16) contrast(1.04);animation:image-breathe 9s ease-in-out infinite alternate}
+.chapter-visual:before{background:var(--scene-b);box-shadow:0 0 22px 9px color-mix(in srgb,var(--scene-b) 60%,transparent)}
+.chapter-visual:after{background:var(--scene-a);box-shadow:0 0 28px 11px color-mix(in srgb,var(--scene-a) 65%,transparent)}
+.chapter:before{content:"";position:absolute;z-index:1;pointer-events:none;width:clamp(90px,18vw,240px);height:clamp(90px,18vw,240px);right:3%;top:4%;border-radius:50%;background:radial-gradient(circle,var(--scene-b),color-mix(in srgb,var(--scene-a) 28%,transparent) 38%,transparent 70%);filter:blur(16px);opacity:.22;animation:blob-float 8s ease-in-out infinite alternate}
+.chapter:after{background:linear-gradient(110deg,transparent 18%,color-mix(in srgb,var(--scene-b) 16%,transparent) 42%,color-mix(in srgb,var(--scene-a) 14%,transparent) 52%,transparent 72%);animation:colour-flash 7s ease-in-out infinite}
+@keyframes blob-float{from{transform:translate(-22px,18px) scale(.7)}to{transform:translate(28px,-24px) scale(1.3)}}
+@keyframes colour-flash{0%,58%{transform:translateX(-130%);opacity:0}68%{opacity:1}86%,100%{transform:translateX(130%);opacity:0}}
+.topbar,.chapter-nav,.bottombar{border-color:#ffffff30}
+.wordmark{color:#fff}
+.chapter-body{color:#f0e8f2}
+.bottombar,.top-meta,.chapter-count,.chapter-menu-button,.scroll-hint{color:#e5d8e8}
+.music-toggle,.cinema-toggle{border:1px solid #ffffff55;background:#ffffff14;color:#fff;backdrop-filter:blur(12px)}
+.music-toggle.is-playing{border-color:var(--scene-b);color:var(--scene-b)}
+.cinema-toggle{display:flex;align-items:center;gap:7px;padding:9px 11px;cursor:pointer;font:9px 'DM Mono',monospace;letter-spacing:.08em}
+.cinema-toggle:hover{background:#ffffff28}
+.topbar{gap:10px}
+.film-progress{height:3px;position:absolute;left:0;right:0;bottom:66px;z-index:6;overflow:hidden;background:#ffffff20;pointer-events:none}
+.film-progress span{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--scene-a),var(--scene-b),var(--scene-c))}
+.film-progress.running span{animation:film-timer 10.8s linear infinite}
+@keyframes film-timer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.gallery-controls{background:#1b1026c9;border-color:#ffffff50}
+.gallery-progress button.active{background:var(--scene-b);box-shadow:0 0 10px var(--scene-b)}
+.image-caption,.visual-note,.closing-links a:hover,.closing-links button:hover{color:var(--scene-b)}
+@media(max-width:800px){.topbar{gap:6px}.cinema-toggle{padding:7px 8px;font-size:8px}.topbar .music-toggle{padding:7px 8px}.film-progress{bottom:55px}}
+@media(max-width:480px){.topbar{height:58px}.top-meta span:last-child{display:none}.cinema-toggle span,.music-toggle>span:last-child{font-size:7px;letter-spacing:.02em}.film-progress{bottom:49px}}
+@media(prefers-reduced-motion:reduce){.experience:before,.experience:after,.chapter:before,.chapter:after,.film-progress.running span{animation:none!important}}
