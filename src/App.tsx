@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { TouchEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, VolumeX, Volume2, RotateCcw, Share2, Github } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw, Share2, Github } from 'lucide-react'
 
 const photos = {
   opening: 'https://cdn.phototourl.com/anon/2026-12-17-b16a4d7b-bc32-415d-9b12-e501efb1c544.jpg',
@@ -55,7 +56,6 @@ const chapters: Chapter[] = [
 
 function App() {
   const [active, setActive] = useState(0)
-  const [muted, setMuted] = useState(true)
   const [menuOpen, setMenuOpen] = useState(false)
   const chapter = chapters[active]
   const progress = ((active + 1) / chapters.length) * 100
@@ -84,8 +84,8 @@ function App() {
   }
 
   let touchStart = 0
-  const onTouchStart = (e: React.TouchEvent) => { touchStart = e.touches[0].clientX }
-  const onTouchEnd = (e: React.TouchEvent) => {
+  const onTouchStart = (e: TouchEvent) => { touchStart = e.touches[0].clientX }
+  const onTouchEnd = (e: TouchEvent) => {
     const delta = e.changedTouches[0].clientX - touchStart
     if (Math.abs(delta) > 65) go(active + (delta < 0 ? 1 : -1))
   }
@@ -95,7 +95,7 @@ function App() {
       <div className="topbar">
         <a className="wordmark" href="#" onClick={e => { e.preventDefault(); go(0) }}>F<span>.</span></a>
         <div className="top-meta"><span>AN INTERACTIVE YEAR IN REVIEW</span><span>KENYA · 2026</span></div>
-        <button className="icon-button sound-toggle" onClick={() => setMuted(v => !v)} aria-label={muted ? 'Sound is off' : 'Sound is on'} title="Sound toggle (no audio track yet)">{muted ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button>
+        <span className="topbar-mark">A PERSONAL ARCHIVE</span>
       </div>
 
       <div className="progress-track"><motion.div className="progress-fill" animate={{ width: progress + '%' }} transition={{ duration: .45 }}/></div>
