@@ -72,6 +72,7 @@ function App() {
   const isFamilyTimeline = active === 2
   const timelineLength = isFamilyTimeline ? familyTimeline.length : gallery.length
   const currentMedia = isFamilyTimeline ? familyTimeline[galleryIndex] : null
+  const firstImageDuration = active >= 7 && active <= 9 ? 8000 : 5000
   const moveGallery = (direction: number) => setGalleryIndex(v => (v + direction + timelineLength) % timelineLength)
   const progress = ((active + 1) / chapters.length) * 100
 
@@ -100,9 +101,9 @@ function App() {
         const next = (current + 1) % timelineLength
         return next
       })
-    }, 3000)
+    }, galleryIndex === 0 ? firstImageDuration : 3000)
     return () => window.clearTimeout(timer)
-  }, [filmPlaying, active, timelineLength, isFamilyTimeline, galleryIndex, currentMedia?.type])
+  }, [filmPlaying, active, timelineLength, isFamilyTimeline, galleryIndex, currentMedia?.type, firstImageDuration])
 
   const go = useCallback((index: number) => {
     setActive(Math.max(0, Math.min(chapters.length - 1, index)))
@@ -163,7 +164,7 @@ function App() {
       <div className="topbar">
         <a className="wordmark" href="#" onClick={e => { e.preventDefault(); go(0) }}>F<span>.</span></a>
         <div className="top-meta"><span>AN INTERACTIVE YEAR IN REVIEW</span><span>KENYA · 2026</span></div>
-        <button className="cinema-toggle" onClick={() => setFilmPlaying(v => !v)} aria-label={filmPlaying ? "Pause automatic story" : "Resume automatic story"}>{filmPlaying ? <Pause size={13}/> : <Play size={13}/>}<span>{filmPlaying ? "PAUSE FILM" : "PLAY FILM"}</span></button><button className={'music-toggle ' + (musicOn ? 'is-playing' : '')} onClick={toggleMusic}><span className="sound-bars"><i/><i/><i/><i/></span>{musicOn ? <Pause size={13}/> : <Play size={13}/>} <span>{musicOn ? 'PAUSE SCORE' : 'PLAY ORIGINAL SCORE'}</span></button><audio ref={audioRef} src="https://pleasant-magenta-rlyxbwbp.edgeone.dev/" loop preload="none"/>
+        <button className="cinema-toggle" onClick={() => setFilmPlaying(v => !v)} aria-label={filmPlaying ? "Pause automatic story" : "Resume automatic story"}>{filmPlaying ? <Pause size={13}/> : <Play size={13}/>}<span>{filmPlaying ? "PAUSE FILM" : "PLAY FILM"}</span></button><button className={'music-toggle ' + (musicOn ? 'is-playing' : '')} onClick={toggleMusic}><span className="sound-bars"><i/><i/><i/><i/></span>{musicOn ? <Pause size={13}/> : <Play size={13}/>} <span>{musicOn ? 'PAUSE SCORE' : 'PLAY ORIGINAL SCORE'}</span></button><audio ref={audioRef} src="/audio/the-year-i-built-original-instrumental.mp3" loop preload="auto"/>
       </div>
 
       <div className="progress-track"><motion.div className="progress-fill" animate={{ width: progress + '%' }} transition={{ duration: .45 }}/></div>
