@@ -58,7 +58,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState(0)
   const [musicOn, setMusicOn] = useState(false)
-  const [filmPlaying, setFilmPlaying] = useState(true)
+  const [filmPlaying, setFilmPlaying] = useState(false)
   const audioRef = useRef<HTMLAudioElement>(null)
   const galleryTouch = useRef(0)
   const chapter = chapters[active]
@@ -148,6 +148,7 @@ function App() {
   }
 
   const startStory = () => {
+    setFilmPlaying(true)
     const audio = audioRef.current
     if (audio) {
       audio.volume = 0.42
@@ -155,7 +156,6 @@ function App() {
         .then(() => setMusicOn(true))
         .catch(() => setMusicOn(false))
     }
-    go(1)
   }
 
   return (
