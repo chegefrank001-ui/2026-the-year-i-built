@@ -58,6 +58,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [galleryIndex, setGalleryIndex] = useState(0)
   const [musicOn, setMusicOn] = useState(false)
+  const [filmPlaying, setFilmPlaying] = useState(true)
   const audioRef = useRef<HTMLAudioElement>(null)
   const galleryTouch = useRef(0)
   const chapter = chapters[active]
@@ -66,6 +67,29 @@ function App() {
   const progress = ((active + 1) / chapters.length) * 100
 
   useEffect(() => { setGalleryIndex(0) }, [active])
+
+  useEffect(() => {
+    if (!filmPlaying) return
+    const timer = window.setTimeout(() => {
+      setActive(current => {
+        if (current >= chapters.length - 1) {
+          setFilmPlaying(false)
+          return current
+        }
+        return current + 1
+      })
+      setGalleryIndex(0)
+    }, 10800)
+    return () => window.clearTimeout(timer)
+  }, [filmPlaying, active])
+
+  useEffect(() => {
+    if (!filmPlaying || gallery.length < 2) return
+    const timer = window.setInterval(() => {
+      setGalleryIndex(current => (current + 1) % gallery.length)
+    }, 3000)
+    return () => window.clearInterval(timer)
+  }, [filmPlaying, active, gallery.length])
 
   const go = useCallback((index: number) => {
     setActive(Math.max(0, Math.min(chapters.length - 1, index)))
@@ -99,11 +123,11 @@ function App() {
   }
 
   return (
-    <main className="experience">
+    <main className="experience" data-scene={active}>
       <div className="topbar">
         <a className="wordmark" href="#" onClick={e => { e.preventDefault(); go(0) }}>F<span>.</span></a>
         <div className="top-meta"><span>AN INTERACTIVE YEAR IN REVIEW</span><span>KENYA · 2026</span></div>
-        <button className={'music-toggle ' + (musicOn ? 'is-playing' : '')} onClick={toggleMusic}><span className="sound-bars"><i/><i/><i/><i/></span>{musicOn ? <Pause size={13}/> : <Play size={13}/>} <span>{musicOn ? 'PAUSE SCORE' : 'PLAY ORIGINAL SCORE'}</span></button><audio ref={audioRef} src="/audio/the-year-i-built-original-instrumental.wav" loop preload="none"/>
+        <button className="cinema-toggle" onClick={() => setFilmPlaying(v => !v)} aria-label={filmPlaying ? "Pause automatic story" : "Resume automatic story"}>{filmPlaying ? <Pause size={13}/> : <Play size={13}/>}<span>{filmPlaying ? "PAUSE FILM" : "PLAY FILM"}</span></button><button className={'music-toggle ' + (musicOn ? 'is-playing' : '')} onClick={toggleMusic}><span className="sound-bars"><i/><i/><i/><i/></span>{musicOn ? <Pause size={13}/> : <Play size={13}/>} <span>{musicOn ? 'PAUSE SCORE' : 'PLAY ORIGINAL SCORE'}</span></button><audio ref={audioRef} src="/audio/the-year-i-built-original-instrumental.wav" loop preload="none"/>
       </div>
 
       <div className="progress-track"><motion.div className="progress-fill" animate={{ width: progress + '%' }} transition={{ duration: .45 }}/></div>
@@ -142,6 +166,7 @@ function App() {
         </motion.section>
       </AnimatePresence>
 
+      <div className={'film-progress ' + (filmPlaying ? 'running' : '')}><span/></div>
       <footer className="bottombar">
         <span>FRANK <i>—</i> STILL BECOMING</span>
         <div className="footer-controls">
