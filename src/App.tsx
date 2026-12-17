@@ -72,14 +72,16 @@ function App() {
   const isFamilyTimeline = active === 2
   const timelineLength = isFamilyTimeline ? familyTimeline.length : gallery.length
   const currentMedia = isFamilyTimeline ? familyTimeline[galleryIndex] : null
-  const firstImageDuration = active >= 7 && active <= 9 ? 8000 : 5000
+  const isPortfolioChapter = active >= 7 && active <= 9
+  const firstImageDuration = isPortfolioChapter ? 10000 : 5000
   const moveGallery = (direction: number) => setGalleryIndex(v => (v + direction + timelineLength) % timelineLength)
   const progress = ((active + 1) / chapters.length) * 100
+  const goToNextPortfolioChapter = () => setActive(current => Math.min(chapters.length - 1, current + 1))
 
   useEffect(() => { setGalleryIndex(0) }, [active])
 
   useEffect(() => {
-    if (!filmPlaying || isFamilyTimeline) return
+    if (!filmPlaying || isFamilyTimeline || isPortfolioChapter) return
     const timer = window.setTimeout(() => {
       setActive(current => {
         if (current >= chapters.length - 1) {
@@ -91,19 +93,22 @@ function App() {
       setGalleryIndex(0)
     }, 10800)
     return () => window.clearTimeout(timer)
-  }, [filmPlaying, active, isFamilyTimeline])
+  }, [filmPlaying, active, isFamilyTimeline, isPortfolioChapter])
 
   useEffect(() => {
     if (!filmPlaying || timelineLength < 2) return
     if (isFamilyTimeline && currentMedia?.type === 'video') return
+    const slideDuration = isPortfolioChapter ? 10000 : galleryIndex === 0 ? firstImageDuration : 3000
     const timer = window.setTimeout(() => {
-      setGalleryIndex(current => {
-        const next = (current + 1) % timelineLength
-        return next
-      })
-    }, galleryIndex === 0 ? firstImageDuration : 3000)
+      if (isPortfolioChapter && galleryIndex === timelineLength - 1) {
+        if (active >= chapters.length - 1) setFilmPlaying(false)
+        else goToNextPortfolioChapter()
+        return
+      }
+      setGalleryIndex(current => (current + 1) % timelineLength)
+    }, slideDuration)
     return () => window.clearTimeout(timer)
-  }, [filmPlaying, active, timelineLength, isFamilyTimeline, galleryIndex, currentMedia?.type, firstImageDuration])
+  }, [filmPlaying, active, timelineLength, isFamilyTimeline, galleryIndex, currentMedia?.type, firstImageDuration, isPortfolioChapter])
 
   const go = useCallback((index: number) => {
     setActive(Math.max(0, Math.min(chapters.length - 1, index)))
