@@ -36,12 +36,12 @@ const photos = {
   closing: 'https://cdn.phototourl.com/anon/2026-12-17-1c8622eb-a13f-4e4f-9705-069ff4859e64.jpg',
 }
 
-type Chapter = { eyebrow: string; title: string; accent?: string; body: string; image?: string; imageAlt?: string; layout?: string; images?: string[]; tag?: string }
+type Chapter = { eyebrow: string; title: string; accent?: string; body: string; image?: string; imageAlt?: string; layout?: string; images?: string[]; tag?: string; videos?: { title: string; src: string }[] }
 
 const chapters: Chapter[] = [
   { eyebrow: '01 / THE BEGINNING', title: '2026.\nThe year I built.', accent: 'And became.', body: "One year. A thousand little moments. A few big firsts. And a version of me I hadn't met before.", image: photos.opening, imageAlt: 'Frank, at the beginning of the story', layout: 'cover' },
   { eyebrow: '02 / THE PERSON', title: 'More than\nthe screen.', body: "Before the websites, the ideas and the deadlines, there was just me. Laughing at ordinary things. Finding joy in small moments. Figuring life out as I went.", image: photos.happy, imageAlt: 'A happy moment' },
-  { eyebrow: '03 / MY PEOPLE', title: 'My first\nkind of home.', body: "The people who knew me before any title, project or ambition. Family is the part of the story that never needed a launch announcement. These moments are the ones I want to keep.", image: photos.familyMust, imageAlt: 'A family moment', images: [photos.family, photos.mother, photos.extended, photos.brothers, photos.nephew, photos.siblings], layout: 'family' },
+  { eyebrow: '03 / MY PEOPLE', title: 'My first\nkind of home.', body: "The people who knew me before any title, project or ambition. Family is the part of the story that never needed a launch announcement. These moments are the ones I want to keep.", image: photos.familyMust, imageAlt: 'A family moment', images: [photos.family, photos.mother, photos.extended, photos.brothers, photos.nephew, photos.siblings], layout: 'family', videos: [{ title: 'A moment with family', src: 'https://screenapp.io/app/share/ViC1WTtVEYfhPSd-ZpnNzrhH' }, { title: 'Dancing with my siblings', src: 'https://screenapp.io/app/share/9_a_-MWC_yV3Labprf5J_ZLF' }, { title: 'A family birthday', src: 'https://screenapp.io/app/share/D6QUthjM2i2VDRwQLwHJ23Ui' }] },
   { eyebrow: '04 / LOVE & LITTLE MOMENTS', title: 'A softer part\nof the story.', body: "Some of the best parts of a year don't need a milestone attached to them. Just time together, shared laughter, showing up, and having someone to make ordinary days feel a little less ordinary.", image: photos.girlfriend, imageAlt: 'A moment together', images: [photos.date, photos.together, photos.girlfriend2] },
   { eyebrow: '05 / STUDENT YEARS', title: 'Still a student.\nStill becoming.', body: "University life kept moving alongside everything else. Classes, lunch breaks, friends, plans and the occasional uncertainty about what comes next. Not every day was remarkable. That is part of what made the year real.", image: photos.campus, imageAlt: 'A university break', images: [photos.school, photos.lunch, photos.friends, photos.friend] },
   { eyebrow: '06 / THE THINKER', title: 'Somewhere\nbetween the plans.', body: "I spent a lot of time thinking about what could be. About independence, responsibility, the kind of life I want to build, and whether I was moving quickly enough. I learned that uncertainty can sit beside ambition.", image: photos.thoughtful, imageAlt: 'A reflective moment' },
@@ -69,7 +69,7 @@ function App() {
   useEffect(() => { setGalleryIndex(0) }, [active])
 
   useEffect(() => {
-    if (!filmPlaying) return
+    if (!filmPlaying || chapter.videos?.length) return
     const timer = window.setTimeout(() => {
       setActive(current => {
         if (current >= chapters.length - 1) {
@@ -115,11 +115,23 @@ function App() {
     else { await navigator.clipboard?.writeText(window.location.href); alert('Link copied to clipboard.') }
   }
 
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio || !musicOn) return
+    const target = chapter.videos?.length ? 0.12 : 0.42
+    const fade = window.setInterval(() => {
+      const difference = target - audio.volume
+      if (Math.abs(difference) < 0.015) { audio.volume = target; window.clearInterval(fade) }
+      else audio.volume = Math.max(0, Math.min(1, audio.volume + Math.sign(difference) * 0.025))
+    }, 50)
+    return () => window.clearInterval(fade)
+  }, [active, musicOn, chapter.videos])
+
   const toggleMusic = async () => {
     const audio = audioRef.current
     if (!audio) return
     if (musicOn) { audio.pause(); setMusicOn(false) }
-    else { try { await audio.play(); setMusicOn(true) } catch { setMusicOn(false) } }
+    else { try { audio.volume = chapter.videos?.length ? 0.12 : 0.42; await audio.play(); setMusicOn(true) } catch { setMusicOn(false) } }
   }
 
   return (
@@ -161,6 +173,7 @@ function App() {
             <AnimatePresence mode="wait">{gallery.length > 0 && <motion.div key={galleryIndex + '-' + active} className="hero-image-wrap" initial={{opacity:0,scale:1.045,x:galleryIndex%2 ? 18 : -18}} animate={{opacity:1,scale:1,x:0}} exit={{opacity:0,scale:.975,x:-12}} transition={{duration:.48,ease:[.22,1,.36,1]}}><img className="hero-image" src={gallery[galleryIndex]} alt={galleryIndex === 0 ? chapter.imageAlt || '' : 'Additional story photograph ' + galleryIndex}/></motion.div>}</AnimatePresence>
             {gallery.length > 1 && <div className="gallery-controls"><button onClick={() => moveGallery(-1)} aria-label="Previous photo"><ChevronLeft size={18}/></button><span>{String(galleryIndex+1).padStart(2,'0')} <i>/</i> {String(gallery.length).padStart(2,'0')}</span><button onClick={() => moveGallery(1)} aria-label="Next photo"><ChevronRight size={18}/></button></div>}
             {gallery.length > 1 && <div className="gallery-progress">{gallery.map((_,i) => <button key={i} aria-label={'Show photo '+(i+1)} className={i===galleryIndex?'active':''} onClick={() => setGalleryIndex(i)}/>)}</div>}
+            {chapter.videos?.length ? <div className="video-strip" aria-label="Family videos">{chapter.videos.map(video => <div className="video-frame" key={video.src}><iframe src={video.src} title={video.title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy"/><span>{video.title}</span></div>)}</div> : null}
             {chapter.layout === 'setup' && <p className="visual-note">THE OFFICE I HAD <span>·</span> AND THE WORK THAT LEFT IT</p>}
           </div>
         </motion.section>
