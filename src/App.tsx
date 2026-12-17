@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { TouchEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw, Share2, Github, Play, Pause, ChevronLeft, ChevronRight } from 'lucide-react'
 
@@ -65,6 +64,8 @@ function App() {
   const gallery = [chapter.image, ...(chapter.images || [])].filter(Boolean) as string[]
   const moveGallery = (direction: number) => setGalleryIndex(v => (v + direction + gallery.length) % gallery.length)
   const progress = ((active + 1) / chapters.length) * 100
+
+  useEffect(() => { setGalleryIndex(0) }, [active])
 
   const go = useCallback((index: number) => {
     setActive(Math.max(0, Math.min(chapters.length - 1, index)))
