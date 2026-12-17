@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TouchEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw, Share2, Github } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw, Share2, Github, Play, Pause, ChevronLeft, ChevronRight } from 'lucide-react'
 
 const photos = {
   opening: 'https://cdn.phototourl.com/anon/2026-12-17-b16a4d7b-bc32-415d-9b12-e501efb1c544.jpg',
@@ -57,11 +57,18 @@ const chapters: Chapter[] = [
 function App() {
   const [active, setActive] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [galleryIndex, setGalleryIndex] = useState(0)
+  const [musicOn, setMusicOn] = useState(false)
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const galleryTouch = useRef(0)
   const chapter = chapters[active]
+  const gallery = [chapter.image, ...(chapter.images || [])].filter(Boolean) as string[]
+  const moveGallery = (direction: number) => setGalleryIndex(v => (v + direction + gallery.length) % gallery.length)
   const progress = ((active + 1) / chapters.length) * 100
 
   const go = useCallback((index: number) => {
     setActive(Math.max(0, Math.min(chapters.length - 1, index)))
+    setGalleryIndex(0)
     setMenuOpen(false)
   }, [])
 
@@ -83,19 +90,19 @@ function App() {
     else { await navigator.clipboard?.writeText(window.location.href); alert('Link copied to clipboard.') }
   }
 
-  let touchStart = 0
-  const onTouchStart = (e: TouchEvent) => { touchStart = e.touches[0].clientX }
-  const onTouchEnd = (e: TouchEvent) => {
-    const delta = e.changedTouches[0].clientX - touchStart
-    if (Math.abs(delta) > 65) go(active + (delta < 0 ? 1 : -1))
+  const toggleMusic = async () => {
+    const audio = audioRef.current
+    if (!audio) return
+    if (musicOn) { audio.pause(); setMusicOn(false) }
+    else { try { await audio.play(); setMusicOn(true) } catch { setMusicOn(false) } }
   }
 
   return (
-    <main className="experience" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <main className="experience">
       <div className="topbar">
         <a className="wordmark" href="#" onClick={e => { e.preventDefault(); go(0) }}>F<span>.</span></a>
         <div className="top-meta"><span>AN INTERACTIVE YEAR IN REVIEW</span><span>KENYA · 2026</span></div>
-        <span className="topbar-mark">A PERSONAL ARCHIVE</span>
+        <button className={'music-toggle ' + (musicOn ? 'is-playing' : '')} onClick={toggleMusic}><span className="sound-bars"><i/><i/><i/><i/></span>{musicOn ? <Pause size={13}/> : <Play size={13}/>} <span>{musicOn ? 'PAUSE SCORE' : 'PLAY ORIGINAL SCORE'}</span></button><audio ref={audioRef} src="/audio/the-year-i-built-original-instrumental.wav" loop preload="none"/>
       </div>
 
       <div className="progress-track"><motion.div className="progress-fill" animate={{ width: progress + '%' }} transition={{ duration: .45 }}/></div>
@@ -125,9 +132,10 @@ function App() {
             {active === 0 && <p className="scroll-hint"><ArrowDown size={13}/> OR USE THE ARROW KEYS TO EXPLORE</p>}
             {active === 11 && <div className="closing-links"><a href="https://www.topiqdigital.co.ke" target="_blank" rel="noreferrer">TOPIQ DIGITAL <ArrowUpRight size={14}/></a><button onClick={share}><Share2 size={14}/> SHARE THIS STORY</button><a href="https://github.com/chegefrank001-ui/2026-the-year-i-built" target="_blank" rel="noreferrer"><Github size={14}/> SOURCE</a></div>}
           </div>
-          <div className="chapter-visual">
-            {chapter.image && <motion.div className="hero-image-wrap" initial={{scale:1.035}} animate={{scale:1}} transition={{duration:.8}}><img className="hero-image" src={chapter.image} alt={chapter.imageAlt || ''} /></motion.div>}
-            {chapter.images && <div className={'image-strip ' + (chapter.layout === 'family' ? 'family-strip' : '')}>{chapter.images.map((src, i) => <div className="strip-image" key={src}><img src={src} loading="lazy" alt={'Story photograph ' + (i+1)}/></div>)}</div>}
+          <div className="chapter-visual" onTouchStart={e => { galleryTouch.current = e.touches[0].clientX }} onTouchEnd={e => { const dx = e.changedTouches[0].clientX - galleryTouch.current; if (gallery.length > 1 && Math.abs(dx) > 38) moveGallery(dx < 0 ? 1 : -1) }}>
+            <AnimatePresence mode="wait">{gallery.length > 0 && <motion.div key={galleryIndex + '-' + active} className="hero-image-wrap" initial={{opacity:0,scale:1.045,x:galleryIndex%2 ? 18 : -18}} animate={{opacity:1,scale:1,x:0}} exit={{opacity:0,scale:.975,x:-12}} transition={{duration:.48,ease:[.22,1,.36,1]}}><img className="hero-image" src={gallery[galleryIndex]} alt={galleryIndex === 0 ? chapter.imageAlt || '' : 'Additional story photograph ' + galleryIndex}/></motion.div>}</AnimatePresence>
+            {gallery.length > 1 && <div className="gallery-controls"><button onClick={() => moveGallery(-1)} aria-label="Previous photo"><ChevronLeft size={18}/></button><span>{String(galleryIndex+1).padStart(2,'0')} <i>/</i> {String(gallery.length).padStart(2,'0')}</span><button onClick={() => moveGallery(1)} aria-label="Next photo"><ChevronRight size={18}/></button></div>}
+            {gallery.length > 1 && <div className="gallery-progress">{gallery.map((_,i) => <button key={i} aria-label={'Show photo '+(i+1)} className={i===galleryIndex?'active':''} onClick={() => setGalleryIndex(i)}/>)}</div>}
             {chapter.layout === 'setup' && <p className="visual-note">THE OFFICE I HAD <span>·</span> AND THE WORK THAT LEFT IT</p>}
           </div>
         </motion.section>
