@@ -147,6 +147,17 @@ function App() {
     else { try { audio.volume = isFamilyTimeline ? 0.12 : 0.42; await audio.play(); setMusicOn(true) } catch { setMusicOn(false) } }
   }
 
+  const startStory = () => {
+    const audio = audioRef.current
+    if (audio) {
+      audio.volume = 0.42
+      audio.play()
+        .then(() => setMusicOn(true))
+        .catch(() => setMusicOn(false))
+    }
+    go(1)
+  }
+
   return (
     <main className="experience" data-scene={active}>
       <div className="topbar">
@@ -177,7 +188,7 @@ function App() {
             {chapter.tag && <p className="image-caption">{chapter.tag}</p>}
             <div className="chapter-actions">
               {active > 0 && <button className="previous-button" onClick={() => go(active - 1)}><ArrowLeft size={16}/> PREVIOUS</button>}
-              {active < chapters.length - 1 ? <button className="next-button" onClick={() => go(active + 1)}>{active === 0 ? 'START THE STORY' : 'NEXT CHAPTER'} <ArrowRight size={17}/></button> : <button className="next-button" onClick={() => go(0)}><RotateCcw size={16}/> REPLAY THE STORY</button>}
+              {active < chapters.length - 1 ? <button className="next-button" onClick={active === 0 ? startStory : () => go(active + 1)}>{active === 0 ? 'START THE STORY' : 'NEXT CHAPTER'} <ArrowRight size={17}/></button> : <button className="next-button" onClick={() => go(0)}><RotateCcw size={16}/> REPLAY THE STORY</button>}
             </div>
             {active === 0 && <p className="scroll-hint"><ArrowDown size={13}/> OR USE THE ARROW KEYS TO EXPLORE</p>}
             {active === 11 && <div className="closing-links"><a href="https://www.topiqdigital.co.ke" target="_blank" rel="noreferrer">TOPIQ DIGITAL <ArrowUpRight size={14}/></a><button onClick={share}><Share2 size={14}/> SHARE THIS STORY</button><a href="https://github.com/chegefrank001-ui/2026-the-year-i-built" target="_blank" rel="noreferrer"><Github size={14}/> SOURCE</a></div>}
