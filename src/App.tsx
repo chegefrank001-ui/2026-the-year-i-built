@@ -69,6 +69,10 @@ function App() {
   useEffect(() => { setGalleryIndex(0) }, [active])
 
   useEffect(() => {
+    if (chapter.videos?.length) setFilmPlaying(false)
+  }, [active, chapter.videos])
+
+  useEffect(() => {
     if (!filmPlaying || chapter.videos?.length) return
     const timer = window.setTimeout(() => {
       setActive(current => {
