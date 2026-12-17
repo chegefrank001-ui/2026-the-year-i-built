@@ -85,3 +85,17 @@
 @media(max-width:800px){.topbar{gap:6px}.cinema-toggle{padding:7px 8px;font-size:8px}.topbar .music-toggle{padding:7px 8px}.film-progress{bottom:55px}}
 @media(max-width:480px){.topbar{height:58px}.top-meta span:last-child{display:none}.cinema-toggle span,.music-toggle>span:last-child{font-size:7px;letter-spacing:.02em}.film-progress{bottom:49px}}
 @media(prefers-reduced-motion:reduce){.experience:before,.experience:after,.chapter:before,.chapter:after,.film-progress.running span{animation:none!important}}
+
+
+/* Embedded family-video chapter */
+.family .chapter-visual:has(.video-strip){display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;height:min(72vh,680px);min-height:420px;align-items:stretch}
+.family .chapter-visual:has(.video-strip) .hero-image-wrap{min-height:0;height:100%}
+.video-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;min-width:0}
+.video-frame{min-width:0;overflow:hidden;background:#100d18;border:1px solid #ffffff50;box-shadow:0 8px 28px #08040d66}
+.video-frame iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;background:#17121d}
+.video-frame span{display:block;padding:7px 8px;color:#fff8ee;font:8px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:800px){
+ .family .chapter-visual:has(.video-strip){height:auto;min-height:0;grid-template-rows:minmax(240px,42vh) auto}
+ .video-strip{grid-template-columns:1fr;max-height:34vh;overflow-y:auto;padding-right:3px}
+ .video-frame iframe{max-height:190px}
+}
