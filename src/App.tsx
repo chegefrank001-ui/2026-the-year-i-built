@@ -66,7 +66,7 @@ function App() {
   const familyTimeline = active === 2 ? [
     { type: 'image' as const, src: gallery[0] },
     { type: 'video' as const, src: chapter.videos?.[0].src || '', title: chapter.videos?.[0].title || '' },
-    ...gallery.slice(1, 5).map(src => ({ type: 'image' as const, src })),
+    ...gallery.slice(1).map(src => ({ type: 'image' as const, src })),
     { type: 'video' as const, src: chapter.videos?.[1].src || '', title: chapter.videos?.[1].title || '' },
   ] : []
   const isFamilyTimeline = active === 2
