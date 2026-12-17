@@ -102,7 +102,7 @@ function App() {
       })
     }, 3000)
     return () => window.clearTimeout(timer)
-  }, [filmPlaying, active, timelineLength, isFamilyTimeline, currentMedia?.type])
+  }, [filmPlaying, active, timelineLength, isFamilyTimeline, galleryIndex, currentMedia?.type])
 
   const go = useCallback((index: number) => {
     setActive(Math.max(0, Math.min(chapters.length - 1, index)))
